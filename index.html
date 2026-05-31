@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Álbum Curupayti 2026</title>
+  <style>
+    :root {
+      --blue: #1E2A6E;
+      --red: #C8312A;
+      --gold: #F5B800;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f2f2f2;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--blue);
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .club-name { font-size: 18px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px; }
+    .album-sub { font-size: 11px; color: rgba(255,255,255,0.55); }
+
+    /* ESCUDO SVG */
+    .escudo svg { display: block; }
+
+    /* STATS */
+    .stats { display: flex; gap: 8px; margin-bottom: 10px; }
+    .stat {
+      flex: 1;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .stat-num { font-size: 22px; font-weight: 700; color: white; }
+    .stat-num.got { color: var(--gold); }
+    .stat-num.miss { color: #ff8a80; }
+    .stat-label { font-size: 10px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+
+    /* PROGRESS */
+    .progress-wrap { height: 5px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--gold); border-radius: 4px; transition: width 0.3s; }
+
+    /* SEARCH */
+    .search-wrap { padding: 10px 12px; background: #e8e8e8; border-bottom: 1px solid #d5d5d5; }
+    .search-input {
+      width: 100%;
+      padding: 9px 16px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 22px;
+      background: white;
+      color: #111;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); }
+
+    /* FILTER BUTTONS */
+    .controls { display: flex; gap: 8px; padding: 10px 12px; background: #e8e8e8; border-bottom: 1px solid #d5d5d5; }
+    .filter-btn {
+      flex: 1;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 2px solid transparent;
+      border-radius: 22px;
+      cursor: pointer;
+      background: transparent;
+      color: #777;
+      transition: all 0.15s;
+    }
+    .filter-btn.f-all  { background: var(--blue); color: white; border-color: var(--blue); }
+    .filter-btn.f-got  { background: var(--blue); color: var(--gold); border-color: var(--blue); }
+    .filter-btn.f-miss { background: var(--red);  color: white; border-color: var(--red); }
+
+    /* GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      padding: 14px 12px 100px;
+    }
+
+    /* STICKER CIRCLES */
+    .sticker {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid #ccc;
+      background: white;
+      color: #aaa;
+      transition: transform 0.1s, background 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sticker:active { transform: scale(0.82); }
+    .sticker.got {
+      background: var(--blue);
+      color: var(--gold);
+      border-color: var(--blue);
+    }
+
+    /* EMPTY */
+    .empty-msg {
+      text-align: center;
+      padding: 50px 20px;
+      color: #999;
+      font-size: 15px;
+      grid-column: 1 / -1;
+    }
+
+    /* BOTTOM BAR */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      border-top: 1px solid #ddd;
+      padding: 10px 16px 14px;
+      display: flex;
+      gap: 10px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+    }
+    .action-btn:active { opacity: 0.75; }
+    .action-btn.reset { background: #eee; color: #555; border: 1px solid #ccc; }
+    .action-btn.mark  { background: var(--red); color: white; }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="header-left">
+        <div class="club-name">Club Curupayti</div>
+        <div class="album-sub">Álbum de figuritas 2026</div>
+      </div>
+      <!-- Escudo Curupayti SVG -->
+      <div class="escudo">
+        <svg viewBox="0 0 100 115" width="54" height="62" xmlns="http://www.w3.org/2000/svg">
+          <!-- Borde dorado -->
+          <path d="M50 3 L95 20 L95 72 Q95 105 50 112 Q5 105 5 72 L5 20 Z" fill="#F5B800"/>
+          <!-- Fondo azul -->
+          <path d="M50 10 L88 25 L88 72 Q88 100 50 107 Q12 100 12 72 L12 25 Z" fill="#1E2A6E"/>
+          <!-- Mitad roja (diagonal) -->
+          <path d="M12 25 L50 10 L50 107 Q12 100 12 72 Z" fill="#C8312A"/>
+          <!-- C grande dorada -->
+          <text x="52" y="78"
+            text-anchor="middle"
+            font-size="62"
+            font-weight="900"
+            font-family="Georgia, 'Times New Roman', serif"
+            fill="#F5B800"
+            letter-spacing="-3">C</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num" id="stat-total">474</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num got" id="stat-got">0</div>
+        <div class="stat-label">Tengo</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num miss" id="stat-miss">474</div>
+        <div class="stat-label">Me faltan</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <input class="search-input" type="number" id="search"
+      placeholder="Buscar número..." min="1" max="474" />
+  </div>
+
+  <div class="controls">
+    <button class="filter-btn f-all" id="btn-all"  onclick="setFilter('all')">Todas</button>
+    <button class="filter-btn"       id="btn-got"  onclick="setFilter('got')">Tengo</button>
+    <button class="filter-btn"       id="btn-miss" onclick="setFilter('miss')">Me faltan</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="bottom-bar">
+    <button class="action-btn reset" onclick="resetAll()">Borrar todo</button>
+    <button class="action-btn mark"  onclick="markVisible()">Marcar visibles</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 474;
+  const KEY   = 'curupayti_album_2026';
+
+  let owned  = JSON.parse(localStorage.getItem(KEY) || '{}');
+  let filter = 'all';
+  let search = '';
+
+  function save() { localStorage.setItem(KEY, JSON.stringify(owned)); }
+
+  function toggle(n) { owned[n] = !owned[n]; save(); render(); }
+
+  function setFilter(f) {
+    filter = f;
+    document.getElementById('search').value = '';
+    search = '';
+    ['all','got','miss'].forEach(x => {
+      document.getElementById('btn-' + x).className =
+        'filter-btn' + (x === f ? ' f-' + x : '');
+    });
+    render();
+  }
+
+  function resetAll() {
+    if (confirm('¿Borrar todas las figuritas marcadas?')) {
+      owned = {}; save(); render();
+    }
+  }
+
+  function markVisible() {
+    getVisible().forEach(n => { owned[n] = true; });
+    save(); render();
+  }
+
+  function getVisible() {
+    const res = [];
+    for (let i = 1; i <= TOTAL; i++) {
+      if (search && !String(i).includes(search)) continue;
+      if (filter === 'got'  && !owned[i]) continue;
+      if (filter === 'miss' &&  owned[i]) continue;
+      res.push(i);
+    }
+    return res;
+  }
+
+  function render() {
+    const got = Object.values(owned).filter(Boolean).length;
+    document.getElementById('stat-got').textContent  = got;
+    document.getElementById('stat-miss').textContent = TOTAL - got;
+    document.getElementById('progress').style.width  =
+      Math.round(got / TOTAL * 100) + '%';
+
+    const nums = getVisible();
+    const grid = document.getElementById('grid');
+
+    if (!nums.length) {
+      grid.innerHTML = '<div class="empty-msg">No hay figuritas para mostrar</div>';
+      return;
+    }
+
+    grid.innerHTML = nums.map(n =>
+      `<div class="sticker${owned[n] ? ' got' : ''}" onclick="toggle(${n})">${n}</div>`
+    ).join('');
+  }
+
+  document.getElementById('search').addEventListener('input', function () {
+    search = this.value.trim(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
